@@ -24,7 +24,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: pconxt
-          image: styxut/pconxt:0.1.3
+          image: styxut/pconxt:0.1.4
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
