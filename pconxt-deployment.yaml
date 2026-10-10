@@ -19,12 +19,16 @@ spec:
         app: pconxt
     spec:
       terminationGracePeriodSeconds: 45
+      nodeSelector:
+        kubernetes.io/hostname: k3s-worker-01
+      imagePullSecrets:
+        - name: image-registry-credentials
       securityContext:
         seccompProfile:
           type: RuntimeDefault
       containers:
         - name: pconxt
-          image: styxut/pconxt:0.1.4
+          image: 192.168.50.222:32050/styxut/pconxt@sha256:cadb9681a2a749a709272424f7905582f77305af758c48f6a54df0d00c5c78af
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
@@ -52,7 +56,7 @@ spec:
                   name: pconxt-secret
                   key: PCONXT_POSTGRES_DSN
             - name: PCONXT_POWER_METRICS_URL
-              value: https://enphase.styxut.net/powermetrics
+              value: ""
             - name: PCONXT_POWER_METRICS_POLL_INTERVAL
               value: 65s
             - name: PCONXT_POWER_METRICS_STALE_AFTER
@@ -73,7 +77,7 @@ spec:
             - name: PCONXT_VEHICLE_CHARGING_SIGMOID_K
               value: "1"
             - name: PCONXT_MQTT_HOST
-              value: mqtt.home
+              value: mosquitto
             - name: PCONXT_MQTT_PORT
               value: "1883"
             - name: PCONXT_MQTT_USER
@@ -95,7 +99,7 @@ spec:
             - name: PCONXT_FORECAST_SLEEP_ENABLED
               value: "true"
             - name: PCONXT_FORECAST_SLEEP_BASE_URL
-              value: http://forecast.home:8980
+              value: http://forecast:8980
             - name: PCONXT_FORECAST_SLEEP_AM_IRRADIANCE_THRESHOLD
               value: "100"
             - name: PCONXT_FORECAST_SLEEP_PM_IRRADIANCE_THRESHOLD

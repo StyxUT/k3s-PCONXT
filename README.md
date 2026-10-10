@@ -10,8 +10,8 @@ This project provides the Kubernetes resources needed to run PCONXT — a Go app
 
 | File | Kind | Description |
 |------|------|-------------|
-| `pconxt-deployment.yaml` | `Deployment` | Single-replica deployment of `styxut/pconxt:0.1.4` in the `default` namespace. Uses a `Recreate` strategy, listens on port `8866`, and configures startup, liveness, and readiness probes. |
-| `pconxt-svc.yaml` | `Service` | Exposes port `8866` through a `ClusterIP` Service and the available cluster-node IPs for HAProxy. |
+| `pconxt-deployment.yaml` | `Deployment` | Single-replica deployment in the `default` namespace, pinned to `k3s-worker-01` and using the immutable image digest in the private registry. Uses a `Recreate` strategy, listens on port `8866`, and configures startup, liveness, and readiness probes. |
+| `pconxt-svc.yaml` | `Service` | Exposes port `8866` as NodePort `30886` for HAProxy. |
 | `kustomization.yaml` | `Kustomization` | Kustomize overlay that bundles the Deployment and Service, generates the `pconxt-secret` from files in `secrets/`, and disables the name-suffix hash. |
 | `pconxt.env.example` | Example configuration | Sanitized reference containing every application setting represented by the live Deployment. |
 
@@ -51,7 +51,7 @@ kubectl apply -k .
 This will:
 1. Generate the `pconxt-secret` Kubernetes Secret from the secret files.
 2. Create the `pconxt` Deployment with one replica in the `default` namespace.
-3. Create the `pconxt` Service on port `8866`, bound to the configured `externalIPs`.
+3. Create the `pconxt` Service on port `8866` / NodePort `30886`.
 
 ### 4. Verify
 
@@ -60,14 +60,14 @@ kubectl get pods -l app=pconxt
 kubectl get svc pconxt
 ```
 
-The health endpoints should be reachable over HTTP on any configured `externalIP` at port `8866`:
+The health endpoints are reachable over HTTP on a worker node at NodePort `30886`:
 - `/health/live`
 - `/health/ready`
 
 For example:
 
 ```bash
-curl --fail http://192.168.0.221:8866/health/ready
+curl --fail http://192.168.50.221:30886/health/ready
 ```
 
 ### 5. Remove
@@ -128,12 +128,10 @@ The Kubernetes probes are:
 - **Liveness**: `GET /health/live`, every 30 seconds
 - **Readiness**: `GET /health/ready`, every 10 seconds
 
-HAProxy should terminate TLS for `https://pconxt.styxut.net` and forward plain HTTP to port `8866`. Use `GET /health/ready` as the backend health check and require an HTTP `200` response. Available backend addresses are:
+HAProxy should terminate TLS for `https://pconxt.styxut.net` and forward plain HTTP to NodePort `30886`. Use `GET /health/ready` as the backend health check and require an HTTP `200` response. The pod is pinned to `k3s-worker-01`; NodePort routing is available on both approved workers:
 
-- `192.168.0.211:8866`
-- `192.168.0.221:8866`
-- `192.168.0.222:8866`
-- `192.168.0.223:8866`
+- `192.168.50.221:30886` (`k3s-worker-01`)
+- `192.168.50.223:30886` (`k3s-worker-03`)
 
 Example HAProxy backend:
 
@@ -141,15 +139,17 @@ Example HAProxy backend:
 backend pconxt
     option httpchk GET /health/ready
     http-check expect status 200
-    server k3s-mgmt-01 192.168.0.211:8866 check
-    server k3s-worker-01 192.168.0.221:8866 check
-    server k3s-worker-02 192.168.0.222:8866 check
-    server k3s-worker-03 192.168.0.223:8866 check
+    server k3s-worker-01 192.168.50.221:30886 check
+    server k3s-worker-03 192.168.50.223:30886 check
 ```
 
 ### Service exposure
 
-The `ClusterIP` Service also declares static `externalIPs` for direct HAProxy access on service port `8866`. It does not allocate a separate Kubernetes `NodePort`.
+The `NodePort` Service exposes container/service port `8866` through port `30886` on the worker nodes. It uses cluster routing, so either listed worker address can be used as an HAProxy backend.
+
+### Offline operation
+
+The image is promoted to the cluster's private registry, and MQTT and forecast use in-cluster Services. Power Metrics polling is disabled (`PCONXT_POWER_METRICS_URL` is empty): PCONXT requires an HTTPS URL, while the in-cluster Enphase Service currently exposes HTTP only. The app can start and pass its health checks without internet access, but optimization will not receive fresh Power Metrics until an internal HTTPS endpoint is provided.
 
 ### Persistent storage
 
