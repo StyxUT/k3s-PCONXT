@@ -56,7 +56,7 @@ spec:
                   name: pconxt-secret
                   key: PCONXT_POSTGRES_DSN
             - name: PCONXT_POWER_METRICS_URL
-              value: ""
+              value: https://enphase.styxut.net/powermetrics
             - name: PCONXT_POWER_METRICS_POLL_INTERVAL
               value: 65s
             - name: PCONXT_POWER_METRICS_STALE_AFTER
