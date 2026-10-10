@@ -67,7 +67,7 @@ spec:
                   name: pconxt-secret
                   key: PCONXT_TESLA_VEHICLE_SEED_JSON
             - name: PCONXT_VENSTAR_THERMOSTAT_SEED_JSON
-              value: '[{"name":"Venstar Thermostat","endpointURL":"http://192.168.107.70","lowerComfortBoundF":69,"upperComfortBoundF":77,"expectedCoolingDrawWatts":3800}]'
+              value: '[{"name":"Venstar Thermostat","endpointURL":"http://venstar.home","lowerComfortBoundF":69,"upperComfortBoundF":77,"expectedCoolingDrawWatts":3800}]'
             - name: PCONXT_THERMOSTAT_COOLING_SIGMOID_T
               value: "0.25"
             - name: PCONXT_THERMOSTAT_COOLING_SIGMOID_K
@@ -95,7 +95,9 @@ spec:
             - name: PCONXT_MQTT_TLS_MODE
               value: disabled
             - name: PCONXT_VENSTAR_TRUSTED_CIDRS
-              value: '["192.168.107.70/32"]'
+              value: '["192.168.104.70/32"]'
+            - name: PCONXT_VENSTAR_TRUSTED_HOSTNAMES
+              value: '["venstar.home"]'
             - name: PCONXT_FORECAST_SLEEP_ENABLED
               value: "true"
             - name: PCONXT_FORECAST_SLEEP_BASE_URL
