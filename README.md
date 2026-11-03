@@ -6,6 +6,16 @@ Kubernetes manifests to deploy [PCONXT](https://github.com/StyxUT/PCONXT) (Power
 
 This project provides the Kubernetes resources needed to run PCONXT — a Go application for optimizing residential electrical power consumption by coordinating controllable loads against available power conditions and operational policies. The application code lives in the [styxut/PCONXT](https://github.com/StyxUT/PCONXT) repository. The manifest pins an immutable revision tag rather than the mutable `latest` tag.
 
+## Local polling-recovery build
+
+The Kustomize image override currently selects `dev-eb22daf`, built from PCONXT
+commits `501fd92` (preserve enabled polling across Vehicle absence) and `eb22daf`
+(serialize deferred polling effects with lifecycle changes). The source branch
+is `fix/tesla-live-recovery`; this is a development hotfix, not a release tag.
+The image is pinned by digest in `kustomization.yaml`. When adopting a release
+that contains both fixes, remove this development `images` override so the
+Deployment's release image is used again.
+
 ## Manifests
 
 | File | Kind | Description |

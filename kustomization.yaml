@@ -5,6 +5,10 @@ namespace: default
 resources:
   - pconxt-deployment.yaml
   - pconxt-svc.yaml
+images:
+  # Verified development hotfix: PCONXT commits 501fd92 and eb22daf.
+  - name: 192.168.50.222:32050/styxut/pconxt
+    digest: sha256:b5b6eaabcb260cdf42249da664303c215ccf72869cce983370dc599b3ebf27e4
 secretGenerator:
   - name: pconxt-secret
     files:
