@@ -6,15 +6,27 @@ Kubernetes manifests to deploy [PCONXT](https://github.com/StyxUT/PCONXT) (Power
 
 This project provides the Kubernetes resources needed to run PCONXT — a Go application for optimizing residential electrical power consumption by coordinating controllable loads against available power conditions and operational policies. The application code lives in the [styxut/PCONXT](https://github.com/StyxUT/PCONXT) repository. The manifest pins an immutable revision tag rather than the mutable `latest` tag.
 
-## Local polling-recovery build
+## Verified release build
 
-The Kustomize image override currently selects `dev-eb22daf`, built from PCONXT
-commits `501fd92` (preserve enabled polling across Vehicle absence) and `eb22daf`
-(serialize deferred polling effects with lifecycle changes). The source branch
-is `fix/tesla-live-recovery`; this is a development hotfix, not a release tag.
-The image is pinned by digest in `kustomization.yaml`. When adopting a release
-that contains both fixes, remove this development `images` override so the
-Deployment's release image is used again.
+Live verification on 2026-11-06 confirmed that the Deployment and Kustomize
+image override select release `0.6.2`, promoted as `0.6.2-20261105-a7c9`:
+
+```text
+192.168.50.222:32050/styxut/pconxt@sha256:ee50f844c2d6412f6f3b7a05b0ca7c9f1cdb40c03bad3ef69d13f694e9813d0c
+```
+
+The image's OCI labels report source revision
+`e0c9b27ac2c676bc74060f7a3f07763c30955cdb`, matching Git tag `v0.6.2`.
+That revision contains positive-presence freshness fix `6b038d2`, so another
+hotfix rollout was unnecessary. The single existing pod remained running.
+
+For Beads issue `pc-tx8n`, live logs confirmed fresh positive body-control
+evidence before Eggbert's 08:30:58 charging start with 2,019 W Export, followed
+by observed `Charging` at 08:31:47. Charon also started at 09:47:38 with
+3,149 W Export and reported `Charging` at 09:48:10. All times are
+America/Denver on 2026-11-06. These are observed outcomes, not just successful
+MQTT publications. Existing presence-freshness regression tests and the
+`internal/app` and `internal/integrations/teslablemqtt` package suites passed.
 
 ## Manifests
 
