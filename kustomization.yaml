@@ -6,9 +6,9 @@ resources:
   - pconxt-deployment.yaml
   - pconxt-svc.yaml
 images:
-  # Verified development hotfix: PCONXT commits 501fd92 and eb22daf.
+  # Docker Hub release styxut/pconxt:0.7.0; digest verified 2026-12-04.
   - name: 192.168.50.222:32050/styxut/pconxt
-    digest: sha256:b5b6eaabcb260cdf42249da664303c215ccf72869cce983370dc599b3ebf27e4
+    digest: sha256:cc3b7632f5849ca3cb9132de0e9aab126804abcf7b25275fb989f76b74f81660
 secretGenerator:
   - name: pconxt-secret
     files:
