@@ -101,11 +101,11 @@ spec:
             - name: PCONXT_FORECAST_SLEEP_ENABLED
               value: "true"
             - name: PCONXT_FORECAST_SLEEP_BASE_URL
-              value: http://forecast:8980
+              value: https://forecast.styxut.net
             - name: PCONXT_FORECAST_SLEEP_AM_IRRADIANCE_THRESHOLD
               value: "100"
             - name: PCONXT_FORECAST_SLEEP_PM_IRRADIANCE_THRESHOLD
-              value: "600"
+              value: "300"
             - name: PCONXT_TIME_ZONE
               value: "America/Denver" 
           startupProbe:
