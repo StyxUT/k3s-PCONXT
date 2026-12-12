@@ -6,9 +6,9 @@ resources:
   - pconxt-deployment.yaml
   - pconxt-svc.yaml
 images:
-  # Docker Hub release styxut/pconxt:0.7.1; digest verified 2026-12-07.
+  # Docker Hub release styxut/pconxt:0.7.2; digest verified 2026-12-12.
   - name: 192.168.50.222:32050/styxut/pconxt
-    digest: sha256:bcba20361a18fbd24d89df228cff00fe718aacb70d9ce2e302be57601561eb99
+    digest: sha256:28cbbfd4a32d9aa9568d26fc2bec2816f6ec08750c0d1c9b0e8995054ffcaef6
 secretGenerator:
   - name: pconxt-secret
     files:
