@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: pconxt
-          image: 192.168.50.222:32050/styxut/pconxt@sha256:af0af268ab1dea8fa61233f7fa246c740bf6e6da0d43a1ccde140ef3e8f5d69b
+          image: 192.168.50.222:32050/styxut/pconxt@sha256:014672a63b0d9d99d0325b3c8164654e71804eb28456ef3f737d1777162b84f7
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
